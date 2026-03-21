@@ -2,6 +2,8 @@
 SELECT name 
 FROM sqlite_master 
 WHERE type='table';
+
+SELECT * FROM item_field_history LIMIT 5;
 -------------------
 
 SELECT items.id, items.category
@@ -32,16 +34,56 @@ FROM orders
 GROUP BY user_id) o
 ON u.id = o.user_id;
 
+SELECT id ,
+CAST(id AS BOOLEAN) AS CAST_BOOLEAN_IS_ID
+FROM users;
 
+SELECT 
+    COALESCE(is_admin, FALSE) as updated_is_admin,
+    COUNT(*) as user_count 
+FROM users
+GROUP BY 1;
 
-SELECT u.id AS USER_id,
-AVG(COALESCE(item_field_history, 0)) AS avg_items_ordered
-FROM users u
-JOIN orders o
-ON u.id = o.user_id
-JOIN item_field_history i
-ON i.record_id = o.user_id
-GROUP BY u.id;
+SELECT 
+"EVENT_NAME", 
+COUNT(*) as rows,
+COUNT(DISTINCT "USER_ID") AS USERS
+FROM events
+GROUP BY "EVENT_NAME";
 
+SELECT * 
+FROM events 
+ORDER BY "SESSION_ID" ,EVENT_TIME;
 
-SELECT * FROM item_field_history;
+SELECT event_name, COUNT(*) 
+FROM events
+GROUP BY event_name;
+
+SELECT 
+    id,
+    changed_timestamp,
+    CASE 
+        WHEN changed_timestamp >= '2023-01-01 00:00:00'
+         AND changed_timestamp <= '2026-01-31 23:59:59'
+        THEN 'VALID'
+        ELSE 'EMPTY'
+    END AS SITUATION 
+FROM item_field_history
+WHERE id = 'f8907f49-457c-4b5b-8c1c-f57983d231c5';
+
+SELECT id,
+       changed_timestamp
+FROM item_field_history
+WHERE id = 'f8907f49-457c-4b5b-8c1c-f57983d231c5'
+  AND changed_timestamp
+BETWEEN '2023-01-01 00:00:00' AND '2026-01-31 23:59:59';
+
+SELECT id,
+       changed_timestamp
+FROM item_field_history
+WHERE id = 'f8907f49-457c-4b5b-8c1c-f57983d231c5'
+  AND changed_timestamp
+  >= '2023-01-01 00:00:00' AND 
+  changed_timestamp <'2026-01-31 23:59:59';
+
+  

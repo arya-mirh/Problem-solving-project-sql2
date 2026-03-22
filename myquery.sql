@@ -3,7 +3,7 @@ SELECT name
 FROM sqlite_master 
 WHERE type='table';
 
-SELECT * FROM item_field_history LIMIT 5;
+SELECT * FROM items;
 -------------------
 
 SELECT items.id, items.category
@@ -86,4 +86,100 @@ WHERE id = 'f8907f49-457c-4b5b-8c1c-f57983d231c5'
   >= '2023-01-01 00:00:00' AND 
   changed_timestamp <'2026-01-31 23:59:59';
 
-  
+
+
+WITH logged_in_view_events AS (
+    SELECT 
+        id,
+        EVENT_TIME,
+        EVENT_NAME,
+        DATE(EVENT_TIME) AS event_date,
+        user_id
+    FROM events
+    WHERE EVENT_NAME = 'view_time'
+),
+
+real_users AS (
+    SELECT * 
+    FROM users 
+    WHERE email_address NOT LIKE '%@hypotherticalwidgetshop.com'
+),
+
+item_viewing_metric AS (
+    SELECT 
+        event_date, 
+        COUNT(id) AS logged_in_item_view_events
+    FROM logged_in_view_events
+    JOIN real_users
+        ON real_users.id = logged_in_view_events.user_id
+    GROUP BY event_date
+)
+
+SELECT * 
+FROM item_viewing_metric;
+
+
+
+
+WITH logged_in_view_events AS (
+    SELECT 
+        id,
+        DATE(EVENT_TIME) AS event_date,
+        user_id
+    FROM events
+),
+
+real_users AS (
+    SELECT id 
+    FROM users 
+    WHERE email_address NOT LIKE '%@hypotherticalwidgetshop.com'
+)
+
+SELECT 
+    event_date, 
+    COUNT(*) AS logged_in_item_view_events
+FROM logged_in_view_events e
+JOIN real_users u
+    ON CAST(u.id AS TEXT) = e.user_id
+GROUP BY event_date;
+--CTE
+WITH real_users AS (
+    SELECT *
+    FROM users
+    WHERE email_address NOT LIKE '%@test.com'
+),
+events_clean AS (
+    SELECT 
+        e.user_id,
+        CAST(e.event_time AS DATE) AS event_date
+    FROM events e
+)
+SELECT 
+    event_date,
+    COUNT(*) AS total_events
+FROM events_clean ec
+JOIN real_users ru
+ON ec.user_id = ru.id
+GROUP BY event_date
+ORDER BY event_date;
+
+--SUBQUERY
+
+SELECT 
+    event_date,
+    COUNT(*) AS total_events
+FROM (
+    SELECT 
+        e.user_id,
+        CAST(e.event_time AS DATE) AS event_date
+    FROM events e
+) ec
+JOIN (
+    SELECT *
+    FROM users
+    WHERE email_address NOT LIKE '%@test.com'
+) ru
+ON ec.user_id = ru.id
+GROUP BY event_date
+ORDER BY event_date;
+
